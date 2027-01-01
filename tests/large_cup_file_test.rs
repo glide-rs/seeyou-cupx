@@ -76,7 +76,7 @@ fn create_varied_waypoint(index: usize) -> Waypoint {
         ),
         latitude: lat,
         longitude: lon,
-        elevation: Elevation::Meters((index % 3000) as f64),
+        elevation: Some(Elevation::Meters((index % 3000) as f64)),
         style: WaypointStyle::Waypoint,
         runway_direction: None,
         runway_length: None,
