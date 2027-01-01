@@ -7,6 +7,11 @@
 pub enum Warning {
     /// The CUPX file does not contain a pictures archive.
     NoPicturesArchive,
+    /// The pictures archive is damaged and could not be opened.
+    ///
+    /// The waypoints and tasks are still available, but no pictures can be read.
+    /// The `message` describes the issue.
+    InvalidPicturesArchive { message: String },
     /// An issue occurred while parsing the CUP file data.
     ///
     /// The `message` describes the issue, and `line` indicates the line number

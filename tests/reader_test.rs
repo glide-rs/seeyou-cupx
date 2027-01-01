@@ -57,8 +57,11 @@ fn test_damaged_pictures_central_directory() {
     let header_offset = memchr::memmem::find(&data, b"PK\x01\x02").unwrap();
     data[header_offset] = 0;
 
-    let error = CupxFile::from_reader(Cursor::new(data)).err().unwrap();
-    assert_compact_debug_snapshot!(error, @r#"Zip(InvalidArchive("Could not find EOCD"))"#);
+    let (mut cupx, warnings) = CupxFile::from_reader(Cursor::new(data)).unwrap();
+    assert_eq!(cupx.waypoints().len(), 126);
+    assert_compact_debug_snapshot!(warnings, @r#"[InvalidPicturesArchive { message: "invalid Zip archive: Could not find EOCD" }]"#);
+    assert_eq!(cupx.picture_names().count(), 0);
+    assert!(cupx.read_picture("2_1034.jpg").is_err());
 }
 
 #[test]
@@ -67,8 +70,11 @@ fn test_damaged_pictures_central_directory_offset() {
     let eocd_offset = memchr::memmem::find(&data, b"PK\x05\x06").unwrap();
     data[eocd_offset + 16..eocd_offset + 20].fill(0xff);
 
-    let error = CupxFile::from_reader(Cursor::new(data)).err().unwrap();
-    assert_compact_debug_snapshot!(error, @r#"Zip(InvalidArchive("Invalid CDFH offset in EOCD"))"#);
+    let (mut cupx, warnings) = CupxFile::from_reader(Cursor::new(data)).unwrap();
+    assert_eq!(cupx.waypoints().len(), 126);
+    assert_compact_debug_snapshot!(warnings, @r#"[InvalidPicturesArchive { message: "invalid Zip archive: Invalid CDFH offset in EOCD" }]"#);
+    assert_eq!(cupx.picture_names().count(), 0);
+    assert!(cupx.read_picture("2_1034.jpg").is_err());
 }
 
 #[test]

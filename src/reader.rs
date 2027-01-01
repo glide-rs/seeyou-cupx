@@ -210,7 +210,16 @@ impl<R: Read + Seek> CupxFile<R> {
             let limited_reader = points_archive.into_inner();
             let reader = limited_reader.into_inner();
             let pics_reader = LimitedReader::new(reader, 0..boundary)?;
-            Some(zip::ZipArchive::new(pics_reader)?)
+            match zip::ZipArchive::new(pics_reader) {
+                Ok(archive) => Some(archive),
+                Err(error @ zip::result::ZipError::Io(_)) => return Err(error.into()),
+                Err(error) => {
+                    warnings.push(Warning::InvalidPicturesArchive {
+                        message: error.to_string(),
+                    });
+                    None
+                }
+            }
         } else {
             None
         };
@@ -263,7 +272,7 @@ impl<R: Read + Seek> CupxFile<R> {
     /// # Errors
     ///
     /// Returns an error if the picture doesn't exist or if the CUPX file
-    /// doesn't contain a pictures archive.
+    /// doesn't contain a readable pictures archive.
     pub fn read_picture(&mut self, filename: &str) -> Result<impl Read + '_, Error> {
         let pics_archive = self
             .pics_archive
@@ -290,7 +299,7 @@ impl<R: Read + Seek> CupxFile<R> {
     /// Returns an iterator over all picture filenames in the CUPX file.
     ///
     /// Filenames do not include the `pics/` prefix. If the CUPX file doesn't
-    /// contain a pictures archive, the iterator will be empty.
+    /// contain a readable pictures archive, the iterator will be empty.
     ///
     /// # Examples
     ///
