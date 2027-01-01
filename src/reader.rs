@@ -187,6 +187,7 @@ impl<R: Read + Seek> CupxFile<R> {
 
         let cup_file_name = points_archive
             .file_names()
+            .filter_map(Result::ok)
             .find(|name| name.eq_ignore_ascii_case("POINTS.CUP"))
             .ok_or(zip::result::ZipError::FileNotFound)?
             .to_string();
@@ -274,6 +275,7 @@ impl<R: Read + Seek> CupxFile<R> {
         let target_filename = filename.to_lowercase();
         let actual_path = pics_archive
             .file_names()
+            .filter_map(Result::ok)
             .find(|name| {
                 name.len() >= 5
                     && name.is_char_boundary(5)
@@ -309,6 +311,7 @@ impl<R: Read + Seek> CupxFile<R> {
             .as_ref()
             .into_iter()
             .flat_map(|archive| archive.file_names())
+            .filter_map(Result::ok)
             .filter_map(|name| {
                 // Handle case-insensitive "pics/" prefix
                 if name.len() >= 5
