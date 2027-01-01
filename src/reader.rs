@@ -180,7 +180,13 @@ impl<R: Read + Seek> CupxFile<R> {
         let points_reader = LimitedReader::new(reader, points_start..)?;
         let mut points_archive = zip::ZipArchive::new(points_reader)?;
 
-        let cup_file = points_archive.by_name("POINTS.CUP")?;
+        let cup_file_name = points_archive
+            .file_names()
+            .find(|name| name.eq_ignore_ascii_case("POINTS.CUP"))
+            .ok_or(zip::result::ZipError::FileNotFound)?
+            .to_string();
+
+        let cup_file = points_archive.by_name(&cup_file_name)?;
         let (cup_file, cup_warnings) = match encoding {
             Some(encoding) => CupFile::from_reader_with_encoding(cup_file, encoding)?,
             None => CupFile::from_reader(cup_file)?,

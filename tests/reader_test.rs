@@ -34,8 +34,8 @@ fn test_points_entry_name_case() {
 
     for name in ["POINTS.cup", "points.cup"] {
         let data = rename_points_entry(&original, name);
-        let error = CupxFile::from_reader(Cursor::new(data)).err().unwrap();
-        assert_eq!(error.to_string(), "specified file not found in archive");
+        let (cupx, _) = CupxFile::from_reader(Cursor::new(data)).unwrap();
+        assert_eq!(cupx.waypoints().len(), 221);
     }
 }
 
