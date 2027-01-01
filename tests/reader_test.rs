@@ -1,6 +1,6 @@
 use insta::assert_compact_debug_snapshot;
 use seeyou_cupx::CupxFile;
-use std::io::Read;
+use std::io::{Cursor, Read};
 
 #[test]
 fn test_westalpen() {
@@ -26,4 +26,27 @@ fn test_ec25_no_pictures_zip() {
     assert_eq!(cupx.tasks().len(), 0);
     assert_compact_debug_snapshot!(warnings, @"[NoPicturesArchive]");
     assert_eq!(cupx.picture_names().count(), 0);
+}
+
+#[test]
+fn test_points_entry_name_case() {
+    let original = std::fs::read("tests/fixtures/EC25_no_pictures_zip.cupx").unwrap();
+
+    for name in ["POINTS.cup", "points.cup"] {
+        let data = rename_points_entry(&original, name);
+        let error = CupxFile::from_reader(Cursor::new(data)).err().unwrap();
+        assert_eq!(error.to_string(), "specified file not found in archive");
+    }
+}
+
+/// Replaces `POINTS.CUP` in all ZIP entry names, including `__MACOSX/._POINTS.CUP`.
+fn rename_points_entry(data: &[u8], name: &str) -> Vec<u8> {
+    const ORIGINAL_NAME: &[u8] = b"POINTS.CUP";
+    assert_eq!(name.len(), ORIGINAL_NAME.len());
+
+    let mut renamed = data.to_vec();
+    for offset in memchr::memmem::find_iter(data, ORIGINAL_NAME) {
+        renamed[offset..offset + name.len()].copy_from_slice(name.as_bytes());
+    }
+    renamed
 }
