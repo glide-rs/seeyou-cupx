@@ -59,7 +59,7 @@ fn test_damaged_pictures_central_directory() {
 
     let (mut cupx, warnings) = CupxFile::from_reader(Cursor::new(data)).unwrap();
     assert_eq!(cupx.waypoints().len(), 126);
-    assert_compact_debug_snapshot!(warnings, @r#"[InvalidPicturesArchive { message: "invalid Zip archive: Could not find EOCD" }]"#);
+    assert_compact_debug_snapshot!(warnings, @r#"[InvalidPicturesArchive { message: "invalid Zip archive: Unexpected end of zip::format::blocks::ZipCentralEntryBlock" }]"#);
     assert_eq!(cupx.picture_names().count(), 0);
     assert!(cupx.read_picture("2_1034.jpg").is_err());
 }
