@@ -10,7 +10,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-seeyou-cupx = "0.1.0"
+seeyou-cupx = "0.2.0"
 ```
 
 ## Usage
@@ -73,7 +73,7 @@ let (cupx, warnings) = CupxFile::from_path_with_encoding("waypoints.cupx", Encod
 
 ## Dependencies
 
-This library uses [seeyou-cup](https://github.com/Turbo87/seeyou-cup-rs) for parsing and writing the underlying CUP file format.
+This library uses [seeyou-cup](https://github.com/glide-rs/seeyou-cup) for parsing and writing the underlying CUP file format.
 
 ## License
 
