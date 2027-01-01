@@ -14,7 +14,7 @@ thiserror = "2.0.17"
 zip = { version = "5.1.1", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
-criterion = "=0.7.0"
+criterion = "=0.8.2"
 insta = "=1.49.0"
 
 [[bench]]
