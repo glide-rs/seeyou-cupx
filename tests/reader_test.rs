@@ -1,6 +1,6 @@
 use insta::assert_compact_debug_snapshot;
 use seeyou_cupx::cup::CupFile;
-use seeyou_cupx::{CupxFile, CupxWriter, Warning};
+use seeyou_cupx::{CupxFile, CupxWriter};
 use std::io::{Cursor, Read};
 
 #[test]
@@ -46,16 +46,8 @@ fn test_pictures_eocd_at_chunk_boundary() {
         let data = cupx_with_pictures_eocd_at(distance);
         let (cupx, warnings) = CupxFile::from_reader(Cursor::new(data)).unwrap();
 
-        if (65537..=65539).contains(&distance) {
-            assert!(
-                matches!(warnings[..], [Warning::NoPicturesArchive]),
-                "distance: {distance}"
-            );
-            assert_eq!(cupx.picture_names().count(), 0, "distance: {distance}");
-        } else {
-            assert_eq!(warnings.len(), 0, "distance: {distance}");
-            assert_eq!(cupx.picture_names().count(), 1, "distance: {distance}");
-        }
+        assert_eq!(warnings.len(), 0, "distance: {distance}");
+        assert_eq!(cupx.picture_names().count(), 1, "distance: {distance}");
     }
 }
 
