@@ -150,7 +150,12 @@ impl<R: Read + Seek> CupxFile<R> {
                 second_last_eocd = chunk_last;
             }
 
-            search_end = chunk_start;
+            if chunk_start == 0 {
+                break;
+            }
+
+            // Overlap the chunks so that a signature crossing the boundary is found
+            search_end = chunk_start + EOCD_SIGNATURE.len() as u64 - 1;
         }
 
         let mut warnings = Vec::new();

@@ -1,5 +1,6 @@
 use insta::assert_compact_debug_snapshot;
-use seeyou_cupx::CupxFile;
+use seeyou_cupx::cup::CupFile;
+use seeyou_cupx::{CupxFile, CupxWriter};
 use std::io::{Cursor, Read};
 
 #[test]
@@ -37,6 +38,36 @@ fn test_points_entry_name_case() {
         let (cupx, _) = CupxFile::from_reader(Cursor::new(data)).unwrap();
         assert_eq!(cupx.waypoints().len(), 221);
     }
+}
+
+#[test]
+fn test_pictures_eocd_at_chunk_boundary() {
+    for distance in 65535..=65541 {
+        let data = cupx_with_pictures_eocd_at(distance);
+        let (cupx, warnings) = CupxFile::from_reader(Cursor::new(data)).unwrap();
+
+        assert_eq!(warnings.len(), 0, "distance: {distance}");
+        assert_eq!(cupx.picture_names().count(), 1, "distance: {distance}");
+    }
+}
+
+/// Creates a CUPX file where the end of central directory record (EOCD) of the
+/// pictures archive starts `distance` bytes before the end of the file.
+///
+/// The comment of the points archive pads the file to the required size.
+fn cupx_with_pictures_eocd_at(distance: usize) -> Vec<u8> {
+    let mut data = CupxWriter::new(&CupFile::default())
+        .add_picture("test.jpg", &b"image data"[..])
+        .write_to_vec()
+        .unwrap();
+
+    let eocd_offset = memchr::memmem::find(&data, b"PK\x05\x06").unwrap();
+    let comment_len = eocd_offset + distance - data.len();
+
+    let comment_len_offset = data.len() - 2;
+    data[comment_len_offset..].copy_from_slice(&u16::try_from(comment_len).unwrap().to_le_bytes());
+    data.resize(data.len() + comment_len, b' ');
+    data
 }
 
 /// Replaces `POINTS.CUP` in all ZIP entry names, including `__MACOSX/._POINTS.CUP`.
