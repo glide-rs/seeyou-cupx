@@ -3,6 +3,7 @@
 /// Warnings indicate issues that don't prevent the file from being read,
 /// but may indicate missing data or parsing concerns.
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub enum Warning {
     /// The CUPX file does not contain a pictures archive.
     NoPicturesArchive,
