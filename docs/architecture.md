@@ -200,7 +200,7 @@ The library distinguishes between **errors** (fatal) and **warnings** (non-fatal
 
 ### Errors (`Error` enum)
 - I/O failures
-- Malformed ZIP archives
+- Malformed points archive
 - Invalid CUPX structure (missing EOCD signatures)
 - Invalid filenames in writer
 - CUP parsing errors
@@ -209,6 +209,7 @@ All operations return `Result<T, Error>` for propagation.
 
 ### Warnings (`Warning` enum)
 - No pictures archive found (still valid CUPX)
+- Damaged pictures archive (waypoints and tasks are still returned)
 - CUP parse warnings (logged but recoverable)
 
 Warnings are collected and returned alongside the result: `Result<(CupxFile, Vec<Warning>), Error>`.
